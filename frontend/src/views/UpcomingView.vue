@@ -214,10 +214,21 @@ const groupedTasks = computed(() => {
       }
     }
     
+    // 对每个日期组内的任务进行排序：已完成任务排在末尾
+    const sortedTasks = tasksByDate.get(dateKey)!.sort((a, b) => {
+      // 首先按状态排序：未完成的任务排在前面
+      if (a.status !== b.status) {
+        if (a.status === 'pending' && b.status === 'completed') return -1
+        if (a.status === 'completed' && b.status === 'pending') return 1
+      }
+      // 在相同状态内按排序字段排序
+      return a.sortOrder - b.sortOrder
+    })
+
     groups.push({
       date: dateKey,
       label,
-      tasks: tasksByDate.get(dateKey)!
+      tasks: sortedTasks
     })
   })
   

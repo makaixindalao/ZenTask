@@ -12,6 +12,7 @@ export class ProjectsService {
       data: {
         userId,
         name: createProjectDto.name,
+        showInToday: true, // 默认在今天页面显示
       },
     });
   }

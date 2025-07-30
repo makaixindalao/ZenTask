@@ -310,8 +310,15 @@ const filteredTasks = computed(() => {
     filtered = filtered.filter(task => task.status === filterStatus.value)
   }
 
-  // 排序
+  // 排序：已完成任务排在末尾
   filtered = [...filtered].sort((a, b) => {
+    // 首先按状态排序：未完成的任务排在前面
+    if (a.status !== b.status) {
+      if (a.status === 'pending' && b.status === 'completed') return -1
+      if (a.status === 'completed' && b.status === 'pending') return 1
+    }
+
+    // 在相同状态内按用户选择的字段排序
     switch (sortBy.value) {
       case 'createdAt':
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()

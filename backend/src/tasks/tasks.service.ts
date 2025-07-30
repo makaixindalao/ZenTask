@@ -132,8 +132,23 @@ export class TasksService {
       where.dueDate = new Date(filters.dueDate);
     }
 
-    const orderBy: any = {};
-    orderBy[sortBy] = sortOrder;
+    // 修改排序逻辑：已完成任务排在末尾
+    const orderBy: any[] = [
+      { status: 'asc' }, // 未完成(PENDING)排在前面，已完成(COMPLETED)排在后面
+    ];
+
+    // 添加用户指定的排序字段
+    if (sortBy === 'sortOrder') {
+      orderBy.push({ sortOrder: sortOrder });
+    } else if (sortBy === 'createdAt') {
+      orderBy.push({ createdAt: sortOrder });
+    } else if (sortBy === 'dueDate') {
+      orderBy.push({ dueDate: sortOrder });
+    } else if (sortBy === 'priority') {
+      orderBy.push({ priority: sortOrder });
+    } else {
+      orderBy.push({ sortOrder: 'asc' }); // 默认按排序字段排序
+    }
 
     const [tasks, total] = await Promise.all([
       this.prisma.task.findMany({
@@ -296,7 +311,7 @@ export class TasksService {
         },
       },
       orderBy: [
-        { status: 'asc' }, // 未完成的任务排在前面
+        { status: 'asc' }, // 未完成(PENDING)的任务排在前面，已完成(COMPLETED)排在后面
         { dueDate: 'asc' },
         { sortOrder: 'asc' },
       ],

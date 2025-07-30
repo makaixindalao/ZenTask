@@ -110,6 +110,16 @@ export const useTasksStore = defineStore('tasks', () => {
       const projectsStore = useProjectsStore()
       await projectsStore.fetchProjects()
 
+      // 如果新任务可能出现在今日任务中，刷新今日任务列表
+      const today = new Date()
+      const isTaskForToday = !newTask.dueDate ||
+        (newTask.dueDate && new Date(newTask.dueDate).toDateString() === today.toDateString()) ||
+        (newTask.createdAt && new Date(newTask.createdAt).toDateString() === today.toDateString())
+
+      if (isTaskForToday) {
+        await fetchTodayTasks()
+      }
+
       return newTask
     } catch (err: any) {
       error.value = err.response?.data?.message || '创建任务失败'
@@ -129,6 +139,18 @@ export const useTasksStore = defineStore('tasks', () => {
       const index = tasks.value.findIndex(t => t.id === id)
       if (index !== -1) {
         tasks.value[index] = updatedTask
+      }
+
+      // 更新今日任务列表中的任务
+      const todayIndex = todayTasks.value.findIndex(t => t.id === id)
+      if (todayIndex !== -1) {
+        todayTasks.value[todayIndex] = updatedTask
+      }
+
+      // 更新即将到期任务列表中的任务
+      const upcomingIndex = upcomingTasks.value.findIndex(t => t.id === id)
+      if (upcomingIndex !== -1) {
+        upcomingTasks.value[upcomingIndex] = updatedTask
       }
 
       if (currentTask.value?.id === id) {
